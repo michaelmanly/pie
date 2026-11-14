@@ -6,7 +6,12 @@
 #   runpod.sh start | stop | status
 set -euo pipefail
 api="https://api.runpod.io/v2/pods/${RUNPOD_POD_ID:?}"
-call() {\n  local method="$1" path="$2"\n  shift 2\n  curl -sS --fail-with-body -X "$method" -H "Authorization: Bearer ${RUNPOD_API_KEY:?}" -H "Content-Type: application/json" "$@" "$api$path"\n}\naction() { call POST /action --data "{\"action\":\"$1\"}"; }
+call() {
+  local method="$1" path="$2"
+  shift 2
+  curl -sS --fail-with-body -X "$method" -H "Authorization: Bearer ${RUNPOD_API_KEY:?}" -H "Content-Type: application/json" "$@" "$api$path"
+}
+action() { call POST /action --data "{\"action\":\"$1\"}"; }
 status() { call GET "" | jq -r '"\(.status) gpu=\(.gpu.id // "-") uptime=\(.runtime.uptime // 0)s"'; }
 case "${1:?start|stop|status}" in
   status) status ;;
